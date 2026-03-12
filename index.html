@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdelmounim Badr — Chef Exécutif</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0a0804;
+  --paper: #f7f3ee;
+  --gold: #c9a84c;
+  --red: #9b2335;
+  --mist: #e8e0d4;
+  --charcoal: #1c1814;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: 'Cormorant Garamond', serif;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Cursor */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%,-50%);
+  transition: transform 0.1s;
+}
+.cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,168,76,0.5);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transform: translate(-50%,-50%);
+  transition: all 0.15s;
+}
+
+/* Nav */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 28px 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(to bottom, rgba(10,8,4,0.95), transparent);
+}
+.nav-logo {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  letter-spacing: 4px;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.nav-links { display: flex; gap: 40px; list-style: none; }
+.nav-links a {
+  color: var(--paper);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 300;
+  opacity: 0.7;
+  transition: opacity 0.3s, color 0.3s;
+}
+.nav-links a:hover { opacity: 1; color: var(--gold); }
+
+/* Hero */
+.hero {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  overflow: hidden;
+}
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 80px 100px;
+  position: relative;
+  z-index: 2;
+}
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  animation: fadeUp 1s 0.1s both;
+}
+.hero-eyebrow::before { content: '一'; font-size: 14px; opacity: 0.6; }
+.hero-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px, 6.5vw, 92px);
+  font-weight: 900;
+  line-height: 0.93;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+  animation: fadeUp 1s 0.2s both;
+}
+.hero-name em { font-style: italic; color: var(--gold); font-weight: 400; }
+.hero-title {
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 8px;
+  text-transform: uppercase;
+  opacity: 0.5;
+  margin-bottom: 52px;
+  animation: fadeUp 1s 0.35s both;
+}
+.hero-stats { display: flex; gap: 48px; animation: fadeUp 1s 0.5s both; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 50px;
+  font-weight: 700;
+  color: var(--gold);
+  line-height: 1;
+  display: block;
+}
+.stat-label {
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  opacity: 0.45;
+  margin-top: 4px;
+  display: block;
+}
+.hero-right { position: relative; overflow: hidden; }
+.hero-right video,
+.hero-right img.hero-fallback {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: brightness(0.72) contrast(1.1);
+}
+.hero-right::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10,8,4,0.85) 0%, transparent 55%),
+              linear-gradient(to top, rgba(10,8,4,0.5) 0%, transparent 45%);
+  pointer-events: none;
+}
+.kanji-deco {
+  position: absolute;
+  right: 48px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Noto Serif JP', serif;
+  font-size: 88px;
+  color: var(--gold);
+  opacity: 0.07;
+  writing-mode: vertical-rl;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Ticker */
+.ticker-wrap {
+  height: 96px;
+  background: var(--charcoal);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border-top: 1px solid rgba(201,168,76,0.12);
+  border-bottom: 1px solid rgba(201,168,76,0.12);
+}
+.ticker {
+  display: flex;
+  gap: 64px;
+  white-space: nowrap;
+  animation: tickerMove 28s linear infinite;
+}
+.ticker span {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 12px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.5;
+}
+.ticker .dot { color: var(--red); opacity: 0.9; font-size: 18px; }
+@keyframes tickerMove { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+/* Canvas */
+#canvas-section {
+  background: var(--charcoal);
+  padding: 60px 0 32px;
+  border-bottom: 1px solid rgba(201,168,76,0.08);
+}
+#sushiCanvas { display: block; margin: 0 auto; max-width: 100%; }
+
+/* Shared section styles */
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'Noto Serif JP', serif;
+  font-size: 11px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.section-tag::before { content: ''; width: 28px; height: 1px; background: var(--gold); }
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(40px, 4.5vw, 62px);
+  font-weight: 400;
+  line-height: 1.08;
+  margin-bottom: 28px;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+.gold-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  opacity: 0.2;
+}
+
+/* About */
+#about {
+  padding: 140px 80px;
+  max-width: 1380px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 100px;
+  align-items: center;
+}
+.about-img-wrap { position: relative; }
+.about-img-wrap img {
+  width: 100%;
+  height: 560px;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  filter: grayscale(15%) contrast(1.05);
+}
+.about-frame {
+  position: absolute;
+  top: -18px; left: -18px; right: 18px; bottom: 18px;
+  border: 1px solid rgba(201,168,76,0.28);
+  pointer-events: none;
+}
+.about-accent {
+  position: absolute;
+  bottom: -14px; right: -14px;
+  width: 100px; height: 100px;
+  background: var(--gold);
+  opacity: 0.1;
+}
+.about-text {
+  font-size: 19px;
+  font-weight: 300;
+  line-height: 1.9;
+  color: rgba(247,243,238,0.65);
+  margin-bottom: 44px;
+}
+.skills-grid { display: grid; grid-template-columns: 1fr 1fr; }
+.skill-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(201,168,76,0.1);
+}
+.skill-dot { width: 5px; height: 5px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+.skill-text { font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; opacity: 0.7; }
+
+/* Gallery */
+#gallery { padding: 120px 0; background: var(--charcoal); }
+.gallery-header { text-align: center; margin-bottom: 72px; padding: 0 40px; }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: 320px 320px;
+  gap: 3px;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 40px;
+}
+.g-item { position: relative; overflow: hidden; cursor: none; }
+.g-item:nth-child(1) { grid-row: span 2; }
+.g-item:nth-child(6) { grid-column: span 2; }
+.g-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s cubic-bezier(0.16,1,0.3,1), filter 0.4s;
+  filter: brightness(0.82) saturate(0.88);
+}
+.g-item:hover img { transform: scale(1.07); filter: brightness(1) saturate(1.1); }
+.g-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,8,4,0.82) 0%, transparent 55%);
+  opacity: 0;
+  transition: opacity 0.35s;
+  display: flex;
+  align-items: flex-end;
+  padding: 20px 22px;
+}
+.g-item:hover .g-overlay { opacity: 1; }
+.g-overlay span { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); }
+
+/* Video Reel */
+#reel { padding: 120px 80px; background: var(--ink); }
+.reel-inner { max-width: 1380px; margin: 0 auto; }
+.video-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 60px;
+}
+.video-card { border: 1px solid rgba(201,168,76,0.15); overflow: hidden; background: var(--charcoal); }
+.video-card video {
+  width: 100%;
+  display: block;
+  max-height: 500px;
+  object-fit: cover;
+  background: var(--charcoal);
+}
+.video-info { padding: 20px 24px; }
+.video-tag {
+  font-family: 'Noto Serif JP', serif;
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.65;
+  margin-bottom: 6px;
+}
+.video-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 400; }
+
+/* Featured Quote */
+#featured {
+  position: relative;
+  height: 75vh;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.feat-bg { position: absolute; inset: 0; }
+.feat-bg video,
+.feat-bg img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.3) saturate(0.7);
+}
+.feat-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(10,8,4,0.9) 0%, rgba(10,8,4,0.3) 65%, transparent 100%);
+}
+.feat-content {
+  position: relative;
+  z-index: 2;
+  padding: 0 120px;
+  max-width: 780px;
+}
+.feat-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(30px, 4vw, 52px);
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 20px 0 28px;
+}
+.feat-quote em { font-style: italic; color: var(--gold); }
+.feat-sub { font-size: 15px; font-weight: 300; opacity: 0.55; letter-spacing: 1px; }
+
+/* Team */
+#team {
+  position: relative;
+  height: 55vh;
+  min-height: 420px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#team img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  filter: brightness(0.38);
+}
+.team-inner { position: relative; z-index: 2; text-align: center; }
+.team-inner h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(34px, 5vw, 64px);
+  font-weight: 400;
+  line-height: 1.2;
+  margin-top: 16px;
+}
+.team-inner h2 em { font-style: italic; color: var(--gold); }
+
+/* Experience */
+#experience { padding: 140px 80px; max-width: 1380px; margin: 0 auto; }
+.exp-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: end;
+  margin-bottom: 88px;
+}
+.exp-intro { font-size: 18px; font-weight: 300; line-height: 1.9; opacity: 0.58; padding-top: 16px; }
+.timeline { position: relative; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 1px;
+  background: linear-gradient(to bottom, var(--gold), rgba(201,168,76,0.05));
+}
+.t-item {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 56px;
+  padding: 36px 0 36px 40px;
+  border-bottom: 1px solid rgba(247,243,238,0.05);
+  position: relative;
+  transition: background 0.3s;
+}
+.t-item:hover { background: rgba(201,168,76,0.03); }
+.t-item::before {
+  content: '';
+  position: absolute;
+  left: -4px; top: 44px;
+  width: 9px; height: 9px;
+  background: var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 14px rgba(201,168,76,0.45);
+}
+.t-date { font-family: 'Playfair Display', serif; font-style: italic; font-size: 15px; color: var(--gold); opacity: 0.85; padding-top: 6px; }
+.t-loc { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.38; margin-top: 5px; }
+.t-role { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+.t-company { font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--gold); opacity: 0.65; margin-bottom: 16px; }
+.t-desc { font-size: 15px; font-weight: 300; line-height: 1.8; opacity: 0.58; }
+.t-badge {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 4px 14px;
+  border: 1px solid rgba(201,168,76,0.3);
+  font-size: 10px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.7;
+}
+
+/* Contact */
+#contact {
+  padding: 140px 80px;
+  text-align: center;
+  background: var(--charcoal);
+  position: relative;
+}
+#contact::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+}
+.contact-big {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 900;
+  line-height: 0.88;
+  margin-bottom: 64px;
+}
+.contact-big em { font-style: italic; color: var(--gold); font-weight: 400; }
+.contact-row {
+  display: flex;
+  justify-content: center;
+  gap: 72px;
+  flex-wrap: wrap;
+  margin-bottom: 72px;
+}
+.c-label { font-size: 10px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.38; margin-bottom: 8px; }
+.c-value { font-family: 'Playfair Display', serif; font-size: 19px; color: var(--gold); }
+.cta-btn {
+  display: inline-block;
+  padding: 18px 56px;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 13px;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  position: relative;
+  overflow: hidden;
+  transition: color 0.4s;
+}
+.cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--gold);
+  transform: translateX(-101%);
+  transition: transform 0.4s;
+  z-index: 0;
+}
+.cta-btn span { position: relative; z-index: 1; }
+.cta-btn:hover { color: var(--ink); }
+.cta-btn:hover::before { transform: translateX(0); }
+
+/* Footer */
+footer {
+  padding: 36px 80px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid rgba(247,243,238,0.06);
+  background: var(--ink);
+}
+footer p { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; opacity: 0.28; }
+.foot-kanji { font-family: 'Noto Serif JP', serif; font-size: 22px; color: var(--gold); opacity: 0.25; }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(38px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.reveal {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.d1 { transition-delay: 0.1s; }
+.d2 { transition-delay: 0.2s; }
+.d3 { transition-delay: 0.3s; }
+.d4 { transition-delay: 0.45s; }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  nav { padding: 22px 32px; }
+  .nav-links { gap: 24px; }
+  .hero { grid-template-columns: 1fr; }
+  .hero-right { position: absolute; inset: 0; z-index: 0; }
+  .hero-left { padding: 100px 40px 80px; min-height: 100vh; justify-content: flex-end; position: relative; z-index: 1; }
+  #about { grid-template-columns: 1fr; gap: 56px; padding: 100px 40px; }
+  .about-img-wrap img { height: 420px; }
+  .gallery-grid { grid-template-columns: repeat(2,1fr); grid-template-rows: auto; padding: 0 20px; }
+  .g-item:nth-child(1) { grid-row: span 1; }
+  .g-item:nth-child(6) { grid-column: span 1; }
+  .g-item img { height: 260px; }
+  #reel { padding: 80px 40px; }
+  .video-grid { grid-template-columns: 1fr; }
+  .feat-content { padding: 0 40px; }
+  #experience { padding: 100px 40px; }
+  .exp-header { grid-template-columns: 1fr; gap: 20px; }
+  .t-item { grid-template-columns: 1fr; gap: 6px; padding-left: 32px; }
+  #contact { padding: 100px 40px; }
+  footer { padding: 28px 40px; flex-direction: column; gap: 12px; text-align: center; }
+}
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .hero-stats { gap: 28px; }
+  .stat-num { font-size: 38px; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .contact-row { flex-direction: column; gap: 32px; }
+  .skills-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">板前 · Abdelmounim Badr</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#reel">Reel</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Chef Exécutif · Casablanca</div>
+    <h1 class="hero-name">Abdel<br><em>mounim</em><br>Badr</h1>
+    <p class="hero-title">Japanese · Thai · Fusion</p>
+    <div class="hero-stats">
+      <div><span class="stat-num">13+</span><span class="stat-label">Years Mastery</span></div>
+      <div><span class="stat-num">6</span><span class="stat-label">Restaurants</span></div>
+      <div><span class="stat-num">36</span><span class="stat-label">Brigade Size</span></div>
+    </div>
+  </div>
+  <div class="hero-right">
+    <video autoplay muted loop playsinline poster="img1.png">
+      <source src="video1.mp4" type="video/mp4">
+      <img class="hero-fallback" src="img1.png" alt="Chef Abdelmounim Badr">
+    </video>
+    <div class="kanji-deco">料理人</div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>寿司</span><span class="dot">·</span>
+    <span>Sushi California</span><span class="dot">·</span>
+    <span>刺身</span><span class="dot">·</span>
+    <span>Omakase Experience</span><span class="dot">·</span>
+    <span>にぎり</span><span class="dot">·</span>
+    <span>Chef Exécutif</span><span class="dot">·</span>
+    <span>鮮魚</span><span class="dot">·</span>
+    <span>Cuisine Thaï</span><span class="dot">·</span>
+    <span>板前</span><span class="dot">·</span>
+    <span>Fusion Gastronomie</span><span class="dot">·</span>
+    <span>寿司</span><span class="dot">·</span>
+    <span>Sushi California</span><span class="dot">·</span>
+    <span>刺身</span><span class="dot">·</span>
+    <span>Omakase Experience</span><span class="dot">·</span>
+    <span>にぎり</span><span class="dot">·</span>
+    <span>Chef Exécutif</span><span class="dot">·</span>
+    <span>鮮魚</span><span class="dot">·</span>
+    <span>Cuisine Thaï</span><span class="dot">·</span>
+    <span>板前</span><span class="dot">·</span>
+    <span>Fusion Gastronomie</span><span class="dot">·</span>
+  </div>
+</div>
+
+<!-- SUSHI CANVAS -->
+<section id="canvas-section">
+  <canvas id="sushiCanvas"></canvas>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="about-img-wrap reveal">
+    <div class="about-frame"></div>
+    <div class="about-accent"></div>
+    <img src="img3.png" alt="Chef at work">
+  </div>
+  <div>
+    <div class="section-tag reveal">Profile</div>
+    <h2 class="section-title reveal d1">The Art of<br><em>Precision</em><br>&amp; Flavor</h2>
+    <p class="about-text reveal d2">Executive Chef &amp; Asian Cuisine Specialist with over 13 years of expertise in Japanese, Thai, and Fusion gastronomy. Renowned for creating signature dishes that become bestsellers, and for leading high-performing kitchen brigades with precision and passion.</p>
+    <div class="skills-grid reveal d3">
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Sushi Mastery</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Thai Cuisine</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Team Leadership</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Menu Design</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Fish Butchery</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Fusion Concepts</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Stock Management</span></div>
+      <div class="skill-item"><div class="skill-dot"></div><span class="skill-text">Quality Control</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="gold-divider"></div>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <div class="gallery-header reveal">
+    <div class="section-tag" style="justify-content:center;">Portfolio</div>
+    <h2 class="section-title" style="text-align:center;font-size:clamp(40px,5.5vw,72px);">Culinary <em>Artistry</em></h2>
+  </div>
+  <div class="gallery-grid">
+    <div class="g-item reveal"><img src="img7.png" alt="Sushi selection"><div class="g-overlay"><span>Nigiri Selection</span></div></div>
+    <div class="g-item reveal d1"><img src="img4.png" alt="Sushi platter"><div class="g-overlay"><span>Premium Platter</span></div></div>
+    <div class="g-item reveal d2"><img src="img8.png" alt="Signature roll"><div class="g-overlay"><span>Signature Roll</span></div></div>
+    <div class="g-item reveal d3"><img src="img5.png" alt="Special rolls"><div class="g-overlay"><span>Special Rolls</span></div></div>
+    <div class="g-item reveal d1"><img src="img2.png" alt="Tom Yum"><div class="g-overlay"><span>Tom Yum Prawns</span></div></div>
+    <div class="g-item reveal d2"><img src="img9.png" alt="Tuna roll"><div class="g-overlay"><span>Tuna Ikura Roll</span></div></div>
+    <div class="g-item reveal d3"><img src="img6.png" alt="Fusion"><div class="g-overlay"><span>Fusion Creation</span></div></div>
+  </div>
+</section>
+
+<!-- VIDEO REEL -->
+<section id="reel">
+  <div class="reel-inner">
+    <div class="section-tag reveal">In Action</div>
+    <h2 class="section-title reveal d1">Behind <em>the Pass</em></h2>
+    <div class="video-grid">
+      <div class="video-card reveal d2">
+        <video controls muted loop playsinline poster="img3.png">
+          <source src="video1.mp4" type="video/mp4">
+        </video>
+        <div class="video-info">
+          <p class="video-tag">工房 — Kitchen</p>
+          <p class="video-title">The Art of Preparation</p>
+        </div>
+      </div>
+      <div class="video-card reveal d3">
+        <video controls muted loop playsinline poster="img4.png">
+          <source src="video2.mp4" type="video/mp4">
+        </video>
+        <div class="video-info">
+          <p class="video-tag">技術 — Technique</p>
+          <p class="video-title">Precision in Every Cut</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED QUOTE -->
+<section id="featured">
+  <div class="feat-bg">
+    <video autoplay muted loop playsinline poster="img9.png">
+      <source src="video2.mp4" type="video/mp4">
+    </video>
+  </div>
+  <div class="feat-overlay"></div>
+  <div class="feat-content">
+    <div class="section-tag">Philosophy</div>
+    <h2 class="feat-quote">Every plate is a <em>conversation</em> between tradition and imagination.</h2>
+    <p class="feat-sub">— Chef Abdelmounim Badr · Chef Exécutif, Bosushi</p>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section id="team">
+  <img src="img6.png" alt="The Brigade">
+  <div class="team-inner">
+    <div class="section-tag" style="justify-content:center;">The Brigade</div>
+    <h2>A Team Built on <em>Passion</em></h2>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="exp-header">
+    <div>
+      <div class="section-tag reveal">Career</div>
+      <h2 class="section-title reveal d1">13 Years of<br><em>Excellence</em></h2>
+    </div>
+    <p class="exp-intro reveal d2">From Commis to Executive Chef — a journey forged in Casablanca's finest Asian kitchens, shaped by discipline, creativity, and a relentless pursuit of perfection.</p>
+  </div>
+  <div class="timeline">
+    <div class="t-item reveal">
+      <div><div class="t-date">2025 — Present</div><div class="t-loc">Corniche, Casablanca</div></div>
+      <div><div class="t-role">Chef Exécutif</div><div class="t-company">Bosushi</div><p class="t-desc">Operational direction of a brigade of up to 36 people. Global supervision of culinary production, supply chain management, scheduling, and strict food safety standards.</p><span class="t-badge">Current Position</span></div>
+    </div>
+    <div class="t-item reveal">
+      <div><div class="t-date">2023 — 2024</div><div class="t-loc">Inara, Casablanca</div></div>
+      <div><div class="t-role">Chef Sushi</div><div class="t-company">Yushi</div><p class="t-desc">Maintained 100% client satisfaction through rigorous quality and freshness control. Optimized cooking methods, reducing client wait times by 15%. Authored the full menu.</p></div>
+    </div>
+    <div class="t-item reveal">
+      <div><div class="t-date">2021 — 2022</div><div class="t-loc">California, Casablanca</div></div>
+      <div><div class="t-role">Chef Sushi</div><div class="t-company">Sushi California</div><p class="t-desc">Managed and trained a brigade of 6 cooks. Created 5 'Signature' creations that became bestsellers, generating 20% of sushi sales.</p></div>
+    </div>
+    <div class="t-item reveal">
+      <div><div class="t-date">2019 — 2022</div><div class="t-loc">Maarif, Casablanca</div></div>
+      <div><div class="t-role">Chef Sushi</div><div class="t-company">Kani Sushi</div><p class="t-desc">Led a team of 4 commis. Expert mastery of whole fish butchery (Salmon, Tuna), reducing waste by 10%. Full production of Makis, California rolls, Nigiris.</p></div>
+    </div>
+    <div class="t-item reveal">
+      <div><div class="t-date">2015 — 2018</div><div class="t-loc">Bouskoura, Casablanca</div></div>
+      <div><div class="t-role">Sous Chef</div><div class="t-company">MisterNoodles International</div><p class="t-desc">Participated in the launch of new concepts. Developed fusion menus (Japanese/Thai). Standardised technical sheets to improve profitability.</p></div>
+    </div>
+    <div class="t-item reveal">
+      <div><div class="t-date">2012 — 2015</div><div class="t-loc">Dar Bouazza, Casablanca</div></div>
+      <div><div class="t-role">Commis</div><div class="t-company">Osushi Casa</div><p class="t-desc">Acquired fundamentals of Japanese cuisine, ensuring daily rice production with perfect consistency. Mastered cutting techniques and product selection.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <h2 class="contact-big reveal">Let's<br><em>Create</em><br>Together</h2>
+  <div class="contact-row reveal d1">
+    <div class="c-item"><p class="c-label">Phone</p><p class="c-value">+212 669 130 408</p></div>
+    <div class="c-item"><p class="c-label">Email</p><p class="c-value">abdelmounimbadr.7@gmail.com</p></div>
+    <div class="c-item"><p class="c-label">Location</p><p class="c-value">Casablanca, Morocco</p></div>
+    <div class="c-item"><p class="c-label">LinkedIn</p><p class="c-value">abdelmounimbadr</p></div>
+  </div>
+  <a href="mailto:abdelmounimbadr.7@gmail.com" class="cta-btn reveal d2"><span>Send a Message</span></a>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>© 2025 Abdelmounim Badr — Chef Exécutif</p>
+  <span class="foot-kanji">寿司</span>
+  <p>Casablanca · Morocco</p>
+</footer>
+
+<script>
+// Cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0, my=0, rx=0, ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx+'px';
+  cursor.style.top  = my+'px';
+});
+(function animRing(){
+  rx += (mx-rx)*0.12;
+  ry += (my-ry)*0.12;
+  ring.style.left = rx+'px';
+  ring.style.top  = ry+'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a, button, video').forEach(el => {
+  el.addEventListener('mouseenter', () => { cursor.style.transform='translate(-50%,-50%) scale(2.5)'; ring.style.opacity='0.3'; });
+  el.addEventListener('mouseleave', () => { cursor.style.transform='translate(-50%,-50%) scale(1)'; ring.style.opacity='1'; });
+});
+
+// Scroll reveal
+const obs = new IntersectionObserver(es => {
+  es.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// Sushi Canvas
+const canvas = document.getElementById('sushiCanvas');
+const ctx = canvas.getContext('2d');
+function setCanvasSize() {
+  canvas.width  = Math.min(window.innerWidth, 1400);
+  canvas.height = 300;
+}
+setCanvasSize();
+window.addEventListener('resize', setCanvasSize);
+
+const TYPES = [
+  { top:'#f5c9a0', mid:'#e8a070', rim:'#c97845', lbl:'鮭' },
+  { top:'#d04040', mid:'#b03030', rim:'#7a1a1a', lbl:'鮪' },
+  { top:'#f0e8c0', mid:'#e0d5a0', rim:'#c4b870', lbl:'烏賊' },
+  { top:'#f0c890', mid:'#d4a060', rim:'#a07030', lbl:'海老' },
+  { top:'#80a060', mid:'#608040', rim:'#405030', lbl:'鰻' },
+];
+
+const pieces = Array.from({length:13}, (_,i) => ({
+  bx: 0, // set in draw
+  by: 130 + Math.sin(i*0.85)*26,
+  phase: i*0.52,
+  z: 0.65 + (i%3)*0.12,
+  t: TYPES[i % TYPES.length],
+  idx: i,
+}));
+
+const particles = Array.from({length:55}, (_,i) => ({
+  x: Math.random()*1400,
+  y: Math.random()*300,
+  r: Math.random()*2.2+0.4,
+  spd: Math.random()*0.35+0.08,
+  op: Math.random()*0.35+0.08,
+  ph: i*0.28,
+  gold: Math.random()>0.45,
+}));
+
+function rr(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x+r,y); c.lineTo(x+w-r,y);
+  c.arcTo(x+w,y,  x+w,y+r,   r);
+  c.lineTo(x+w,y+h-r);
+  c.arcTo(x+w,y+h,x+w-r,y+h, r);
+  c.lineTo(x+r,y+h);
+  c.arcTo(x,y+h,  x,y+h-r,   r);
+  c.lineTo(x,y+r);
+  c.arcTo(x,y,    x+r,y,     r);
+  c.closePath();
+}
+
+function drawPiece(cx, cy, s, t) {
+  const w=56*s, rh=26*s, th=20*s;
+  const rot = Math.sin(Date.now()*0.0008 + cx*0.01)*0.05;
+  ctx.save();
+  ctx.translate(cx,cy);
+  ctx.rotate(rot);
+  // shadow
+  ctx.save(); ctx.globalAlpha=0.22; ctx.fillStyle='#000';
+  ctx.beginPath(); ctx.ellipse(0,rh/2+5*s,w/2.1,5*s,0,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+  // nori
+  ctx.fillStyle='#181810'; rr(ctx,-w/2,-5*s,w,10*s,3*s); ctx.fill();
+  // rice
+  const rg=ctx.createRadialGradient(0,-2,1,0,-2,w/2);
+  rg.addColorStop(0,'#f9f6f0'); rg.addColorStop(1,'#d4ccbc');
+  ctx.fillStyle=rg; rr(ctx,-w/2,-rh/2,w,rh,9*s); ctx.fill();
+  ctx.strokeStyle='rgba(190,180,160,0.4)'; ctx.lineWidth=0.7;
+  for(let i=-3;i<=3;i++){ ctx.beginPath(); ctx.moveTo(i*8*s,-rh/2+4*s); ctx.lineTo(i*8*s,rh/2-4*s); ctx.stroke(); }
+  // topping
+  const tg=ctx.createLinearGradient(-w/2,-rh/2-th,w/2,-rh/2+4*s);
+  tg.addColorStop(0,t.top); tg.addColorStop(1,t.mid);
+  ctx.fillStyle=tg; ctx.beginPath(); ctx.ellipse(0,-rh/2+4*s,w/2-3*s,th/2+3*s,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=t.rim; ctx.lineWidth=1.4*s;
+  ctx.beginPath(); ctx.ellipse(0,-rh/2+4*s,w/2-3*s,th/2+3*s,0,0,Math.PI*2); ctx.stroke();
+  // sheen
+  ctx.fillStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.ellipse(-7*s,-rh/2-2*s,9*s,3.5*s,-0.3,0,Math.PI*2); ctx.fill();
+  // label
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  ctx.font=`${10*s}px serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(t.lbl,0,rh/2-7*s);
+  ctx.restore();
+}
+
+let frame=0;
+function loop(){
+  frame++;
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+  // bg
+  const bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#1c1814'); bg.addColorStop(1,'#0a0804');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,W,H);
+  // grid
+  ctx.strokeStyle='rgba(201,168,76,0.04)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=90){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for(let y=0;y<H;y+=45){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  // particles
+  particles.forEach(p=>{
+    p.y-=p.spd;
+    p.x+=Math.sin(frame*0.018+p.ph)*0.28;
+    if(p.y<-8){ p.y=H+8; p.x=Math.random()*W; }
+    ctx.save(); ctx.globalAlpha=p.op;
+    ctx.fillStyle=p.gold?'#c9a84c':'#fff';
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+  });
+  // sushi pieces
+  [...pieces].sort((a,b)=>a.z-b.z).forEach((p,_)=>{
+    const x = (W/12)*p.idx + 60*(W/1400);
+    const y = p.by + Math.sin(frame*0.022+p.phase)*9;
+    drawPiece(x, y, p.z, p.t);
+  });
+  // gold line
+  const lg=ctx.createLinearGradient(0,0,W,0);
+  lg.addColorStop(0,'transparent'); lg.addColorStop(0.5,'rgba(201,168,76,0.35)'); lg.addColorStop(1,'transparent');
+  ctx.strokeStyle=lg; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(0,256); ctx.lineTo(W,256); ctx.stroke();
+  // caption
+  ctx.fillStyle='rgba(201,168,76,0.28)';
+  ctx.font='11px serif'; ctx.textAlign='center';
+  ctx.fillText('— 本日のおまかせ · Omakase du Jour —', W/2, 280);
+  requestAnimationFrame(loop);
+}
+loop();
+</script>
+</body>
+</html>
